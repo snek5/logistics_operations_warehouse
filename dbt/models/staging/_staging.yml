@@ -1,0 +1,146 @@
+version: 2
+
+models:
+  - name: stg_customers
+    description: Customer accounts. One row per customer.
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+      - name: customer_type
+        data_tests:
+          - accepted_values: {arguments: {values: [Contract, Dedicated, Spot]}}
+
+  - name: stg_drivers
+    description: Drivers. One row per driver. Contains PII (license_number, date_of_birth); do not expose in marts.
+    columns:
+      - name: driver_id
+        data_tests: [unique, not_null]
+      - name: employment_status
+        data_tests:
+          - accepted_values: {arguments: {values: [Active, Terminated]}}
+
+  - name: stg_trucks
+    description: Tractor fleet. One row per truck.
+    columns:
+      - name: truck_id
+        data_tests: [unique, not_null]
+      - name: truck_status
+        data_tests:
+          - accepted_values: {arguments: {values: [Active, Inactive, Maintenance]}}
+
+  - name: stg_trailers
+    description: Trailer inventory. One row per trailer.
+    columns:
+      - name: trailer_id
+        data_tests: [unique, not_null]
+
+  - name: stg_facilities
+    description: Terminals, warehouses, cross-docks and distribution centers. One row per facility.
+    columns:
+      - name: facility_id
+        data_tests: [unique, not_null]
+
+  - name: stg_routes
+    description: Origin-destination lanes with typical distance and rate card. One row per route.
+    columns:
+      - name: route_id
+        data_tests: [unique, not_null]
+
+  - name: stg_loads
+    description: Shipments booked by customers. One row per load. total_revenue = linehaul + fuel surcharge + accessorials.
+    columns:
+      - name: load_id
+        data_tests: [unique, not_null]
+      - name: customer_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('stg_customers'), field: customer_id}}
+      - name: route_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('stg_routes'), field: route_id}}
+      - name: booking_type
+        data_tests:
+          - accepted_values: {arguments: {values: [Contract, Dedicated, Spot]}}
+
+  - name: stg_trips
+    description: Trip execution, one-to-one with loads. Driver/truck/trailer may be NULL (unassigned).
+    columns:
+      - name: trip_id
+        data_tests: [unique, not_null]
+      - name: load_id
+        data_tests:
+          - unique
+          - not_null
+          - relationships: {arguments: {to: ref('stg_loads'), field: load_id}}
+      - name: driver_id
+        data_tests:
+          - relationships: {arguments: {to: ref('stg_drivers'), field: driver_id}}
+      - name: truck_id
+        data_tests:
+          - relationships: {arguments: {to: ref('stg_trucks'), field: truck_id}}
+      - name: trailer_id
+        data_tests:
+          - relationships: {arguments: {to: ref('stg_trailers'), field: trailer_id}}
+
+  - name: stg_delivery_events
+    description: Pickup and delivery stop events; exactly one of each per trip.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments: {combination_of_columns: [trip_id, event_type]}
+    columns:
+      - name: event_id
+        data_tests: [unique, not_null]
+      - name: trip_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('stg_trips'), field: trip_id}}
+      - name: facility_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('stg_facilities'), field: facility_id}}
+      - name: event_type
+        data_tests:
+          - accepted_values: {arguments: {values: [Pickup, Delivery]}}
+
+  - name: stg_fuel_purchases
+    description: Fuel card transactions. Purchased gallons are not a measure of fuel consumed by the trip.
+    columns:
+      - name: fuel_purchase_id
+        data_tests: [unique, not_null]
+      - name: trip_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('stg_trips'), field: trip_id}}
+
+  - name: stg_maintenance_records
+    description: Truck service history. One row per maintenance event.
+    columns:
+      - name: maintenance_id
+        data_tests: [unique, not_null]
+      - name: truck_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('stg_trucks'), field: truck_id}}
+
+  - name: stg_safety_incidents
+    description: Accidents, violations, complaints and damage events. One row per incident.
+    columns:
+      - name: incident_id
+        data_tests: [unique, not_null]
+      - name: trip_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('stg_trips'), field: trip_id}}
+
+  - name: stg_driver_monthly_metrics
+    description: Source-system monthly driver aggregates (used for reconciliation only).
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments: {combination_of_columns: [driver_id, month_start_date]}
+
+  - name: stg_truck_utilization_metrics
+    description: Source-system monthly truck aggregates (used for reconciliation only).
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments: {combination_of_columns: [truck_id, month_start_date]}

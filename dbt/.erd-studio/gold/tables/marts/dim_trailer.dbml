@@ -1,0 +1,5 @@
+Table marts.dim_trailer {
+  Note: 'Trailers, plus an UNKNOWN row for unassigned trips.'
+
+  trailer_id "" [pk, not null]
+}

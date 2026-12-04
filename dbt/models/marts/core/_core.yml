@@ -1,0 +1,145 @@
+version: 2
+
+models:
+  - name: dim_date
+    description: Calendar dimension, one row per day across the data range.
+    columns:
+      - name: date_day
+        data_tests: [unique, not_null]
+
+  - name: dim_customer
+    description: Customer accounts.
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+
+  - name: dim_route
+    description: Lanes (origin → destination) with rate card.
+    columns:
+      - name: route_id
+        data_tests: [unique, not_null]
+
+  - name: dim_facility
+    description: Pickup/delivery facilities.
+    columns:
+      - name: facility_id
+        data_tests: [unique, not_null]
+
+  - name: dim_driver
+    description: Drivers, plus an UNKNOWN row for unassigned trips. PII excluded.
+    columns:
+      - name: driver_id
+        data_tests: [unique, not_null]
+
+  - name: dim_truck
+    description: Trucks, plus an UNKNOWN row for unassigned trips.
+    columns:
+      - name: truck_id
+        data_tests: [unique, not_null]
+
+  - name: dim_trailer
+    description: Trailers, plus an UNKNOWN row for unassigned trips.
+    columns:
+      - name: trailer_id
+        data_tests: [unique, not_null]
+
+  - name: fct_trips
+    description: >
+      One row per trip (= load). Revenue is split into linehaul, fuel surcharge and accessorials.
+      estimated_fuel_cost uses gallons burned x monthly fleet average price;
+      contribution_after_fuel = total_revenue - estimated_fuel_cost (no driver pay or overhead in source).
+    columns:
+      - name: trip_id
+        data_tests: [unique, not_null]
+      - name: customer_id
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_customer'), field: customer_id}}
+      - name: route_id
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_route'), field: route_id}}
+      - name: driver_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_driver'), field: driver_id}}
+      - name: truck_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_truck'), field: truck_id}}
+      - name: trailer_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_trailer'), field: trailer_id}}
+      - name: pickup_facility_id
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_facility'), field: facility_id}}
+      - name: delivery_facility_id
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_facility'), field: facility_id}}
+      - name: dispatch_date
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_date'), field: date_day}}
+      - name: total_revenue
+        data_tests:
+          - dbt_utils.accepted_range: {arguments: {min_value: 0}}
+
+  - name: fct_delivery_events
+    description: One row per pickup or delivery stop event.
+    columns:
+      - name: event_id
+        data_tests: [unique, not_null]
+      - name: facility_id
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_facility'), field: facility_id}}
+      - name: driver_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_driver'), field: driver_id}}
+      - name: event_date
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_date'), field: date_day}}
+
+  - name: fct_fuel_purchases
+    description: One row per fuel card transaction (actual fuel spend; not trip consumption).
+    columns:
+      - name: fuel_purchase_id
+        data_tests: [unique, not_null]
+      - name: truck_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_truck'), field: truck_id}}
+      - name: driver_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_driver'), field: driver_id}}
+      - name: purchase_date
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_date'), field: date_day}}
+
+  - name: fct_maintenance_events
+    description: One row per truck maintenance record.
+    columns:
+      - name: maintenance_id
+        data_tests: [unique, not_null]
+      - name: truck_id
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_truck'), field: truck_id}}
+      - name: maintenance_date
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_date'), field: date_day}}
+
+  - name: fct_safety_incidents
+    description: One row per safety incident.
+    columns:
+      - name: incident_id
+        data_tests: [unique, not_null]
+      - name: driver_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_driver'), field: driver_id}}
+      - name: truck_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_truck'), field: truck_id}}
+      - name: incident_date
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_date'), field: date_day}}

@@ -1,0 +1,5 @@
+Table marts.dim_truck {
+  Note: 'Trucks, plus an UNKNOWN row for unassigned trips.'
+
+  truck_id "" [pk, not null]
+}

@@ -1,0 +1,64 @@
+# docker compose up -d --build
+#   warehouse  Postgres 19 (persistent volume)
+#   pipeline   one-shot: CSV -> raw (DuckDB), then dbt build; exits 0 when done
+#   bi         Streamlit dashboard, starts after the pipeline succeeds
+# All settings come from .env. Inside the network the apps reach Postgres as `warehouse:5432`.
+
+x-app-env: &app-env
+  PG_HOST: warehouse
+  PG_PORT: "5432"
+  PG_USER: ${PG_USER}
+  PG_PASSWORD: ${PG_PASSWORD}
+  PG_DATABASE: ${PG_DATABASE}
+
+services:
+  warehouse:
+    build: ./docker/postgres
+    image: logistics-warehouse:latest
+    container_name: logistics-warehouse
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${PG_USER}
+      POSTGRES_PASSWORD: ${PG_PASSWORD}
+      POSTGRES_DB: ${PG_DATABASE}
+    ports:
+      - "${PG_PORT:-5432}:5432"
+    volumes:
+      # postgres >= 18 images keep PGDATA under /var/lib/postgresql/<major>/docker
+      - warehouse_data:/var/lib/postgresql
+
+  pipeline:
+    build:
+      context: .
+      dockerfile: docker/app/Dockerfile
+    image: logistics-app:latest
+    container_name: logistics-pipeline
+    command: ["logistics-operations", "all"]
+    environment:
+      <<: *app-env
+      DATA_DIR: /data
+    volumes:
+      - ${DATA_DIR}:/data:ro
+    depends_on:
+      warehouse:
+        condition: service_healthy
+    restart: "no"
+
+  bi:
+    build:
+      context: .
+      dockerfile: docker/app/Dockerfile
+    image: logistics-app:latest
+    container_name: logistics-bi
+    environment: *app-env
+    ports:
+      - "${BI_PORT:-8501}:8501"
+    depends_on:
+      warehouse:
+        condition: service_healthy
+      pipeline:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+volumes:
+  warehouse_data:

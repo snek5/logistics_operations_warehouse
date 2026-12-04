@@ -1,0 +1,5 @@
+Table marts.dim_facility {
+  Note: 'Pickup/delivery facilities.'
+
+  facility_id "" [pk, not null]
+}

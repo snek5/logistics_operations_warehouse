@@ -1,0 +1,38 @@
+version: 2
+
+models:
+  - name: int_fuel_price_monthly
+    description: Volume-weighted average fuel price per month across all fuel card purchases.
+    columns:
+      - name: month_start_date
+        data_tests: [unique, not_null]
+
+  - name: int_trip_stops
+    description: Pickup and delivery events pivoted to one row per trip.
+    columns:
+      - name: trip_id
+        data_tests: [unique, not_null]
+      - name: pickup_facility_id
+        data_tests: [not_null]
+      - name: delivery_facility_id
+        data_tests: [not_null]
+
+  - name: int_trip_incidents
+    description: Safety incident counts and claim totals per trip (only trips with incidents).
+    columns:
+      - name: trip_id
+        data_tests: [unique, not_null]
+
+  - name: int_trips_enriched
+    description: >
+      One row per trip (trips and loads are 1:1). Combines trip execution, load commercials, route,
+      stop timing and safety. estimated_fuel_cost = fuel_gallons_used x monthly average pump price.
+    columns:
+      - name: trip_id
+        data_tests: [unique, not_null]
+      - name: load_id
+        data_tests: [unique, not_null]
+      - name: estimated_fuel_cost
+        data_tests: [not_null]
+      - name: delivery_is_on_time
+        data_tests: [not_null]

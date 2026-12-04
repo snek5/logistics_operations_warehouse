@@ -1,0 +1,5 @@
+Table marts.dim_route {
+  Note: 'Lanes (origin → destination) with rate card.'
+
+  route_id "" [pk, not null]
+}

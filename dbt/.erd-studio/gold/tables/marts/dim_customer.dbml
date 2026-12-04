@@ -1,0 +1,5 @@
+Table marts.dim_customer {
+  Note: 'Customer accounts.'
+
+  customer_id "" [pk, not null]
+}

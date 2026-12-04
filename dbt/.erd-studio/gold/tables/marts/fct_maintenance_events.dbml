@@ -1,0 +1,7 @@
+Table marts.fct_maintenance_events {
+  Note: 'One row per truck maintenance record.'
+
+  maintenance_id   "" [pk, not null]
+  truck_id         "" [foreign_key: 'true']
+  maintenance_date "" [foreign_key: 'true']
+}

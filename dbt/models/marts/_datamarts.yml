@@ -1,0 +1,54 @@
+version: 2
+
+models:
+  # ---------- mart_operations ----------
+  - name: ops_lane_monthly
+    description: Lane (route) profitability and service per month.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments: {combination_of_columns: [route_id, month_start_date]}
+  - name: ops_customer_monthly
+    description: Customer revenue, contribution and service level per month.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments: {combination_of_columns: [customer_id, month_start_date]}
+  - name: ops_kpis_monthly
+    description: Network-wide monthly KPIs (volume, revenue, margin, on-time, fuel) for trends and seasonality.
+    columns:
+      - name: month_start_date
+        data_tests: [unique, not_null]
+
+  # ---------- mart_fleet ----------
+  - name: fleet_truck_monthly
+    description: >
+      Truck utilization, revenue, fuel and maintenance per month. Reconciles to the source
+      truck_utilization_metrics (see tests/assert_fleet_truck_monthly_reconciles.sql).
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments: {combination_of_columns: [truck_id, month_start_date]}
+  - name: fleet_fuel_purchases_monthly
+    description: Actual fuel card spend and price by purchase state and month.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments: {combination_of_columns: [location_state, month_start_date]}
+
+  # ---------- mart_drivers ----------
+  - name: driver_monthly_performance
+    description: >
+      Driver performance per month. Reconciles to the source driver_monthly_metrics
+      (see tests/assert_driver_monthly_reconciles.sql).
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments: {combination_of_columns: [driver_id, month_start_date]}
+  - name: driver_scorecard
+    description: One row per driver with 2022–2024 productivity, efficiency, service and safety measures.
+    columns:
+      - name: driver_id
+        data_tests: [unique, not_null]
+
+  # ---------- mart_safety ----------
+  - name: safety_incidents_monthly
+    description: Incident counts, costs and per-million-mile rates by month and incident type.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments: {combination_of_columns: [month_start_date, incident_type]}

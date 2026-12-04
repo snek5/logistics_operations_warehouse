@@ -1,0 +1,5 @@
+Table marts.dim_date {
+  Note: 'Calendar dimension, one row per day across the data range.'
+
+  date_day "" [pk, not null]
+}

@@ -1,0 +1,5 @@
+Table marts.dim_driver {
+  Note: 'Drivers, plus an UNKNOWN row for unassigned trips. PII excluded.'
+
+  driver_id "" [pk, not null]
+}

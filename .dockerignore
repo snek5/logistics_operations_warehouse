@@ -1,0 +1,12 @@
+.git
+.venv
+.env
+**/__pycache__
+**/.ipynb_checkpoints
+logs/
+notebooks/
+docker/
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+*.duckdb*

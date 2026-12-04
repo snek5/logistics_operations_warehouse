@@ -1,0 +1,8 @@
+Table marts.fct_delivery_events {
+  Note: 'One row per pickup or delivery stop event.'
+
+  event_id    "" [pk, not null]
+  facility_id "" [foreign_key: 'true']
+  driver_id   "" [not null, foreign_key: 'true']
+  event_date  "" [foreign_key: 'true']
+}

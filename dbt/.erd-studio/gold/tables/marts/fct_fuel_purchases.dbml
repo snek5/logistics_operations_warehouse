@@ -1,0 +1,8 @@
+Table marts.fct_fuel_purchases {
+  Note: 'One row per fuel card transaction (actual fuel spend; not trip consumption).'
+
+  fuel_purchase_id "" [pk, not null]
+  truck_id         "" [not null, foreign_key: 'true']
+  driver_id        "" [not null, foreign_key: 'true']
+  purchase_date    "" [foreign_key: 'true']
+}

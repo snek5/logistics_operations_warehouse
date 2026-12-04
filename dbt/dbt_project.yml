@@ -1,0 +1,43 @@
+name: logistics
+version: "1.0.0"
+config-version: 2
+profile: logistics
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+analysis-paths: ["analyses"]
+clean-targets: ["target", "dbt_packages"]
+
+vars:
+  # Key used for "not assigned" members (e.g. trips with no driver) in dims and fact foreign keys.
+  unknown_key: "UNKNOWN"
+  # Data covers 2022-01-01 .. 2024-12-31 (a few events spill into Jan 2025).
+  date_spine_start: "2022-01-01"
+  date_spine_end: "2025-12-31"
+  # Point in time for age/tenure attributes. The data ends 2024-12-31.
+  as_of_date: "2024-12-31"
+
+# Schema names are used verbatim (see macros/generate_schema_name.sql).
+# Per-domain marts override +schema in their subfolder, e.g. models/marts/fleet -> mart_fleet.
+models:
+  logistics:
+    staging:
+      +schema: staging
+      +materialized: view
+    intermediate:
+      +schema: intermediate
+      +materialized: view
+    marts:
+      +materialized: table
+      core:
+        +schema: marts            # conformed dims + facts shared by all datamarts
+      operations:
+        +schema: mart_operations  # lanes, customers, service levels, seasonality
+      fleet:
+        +schema: mart_fleet       # truck utilization, maintenance, fuel spend
+      drivers:
+        +schema: mart_drivers     # driver performance and scorecards
+      safety:
+        +schema: mart_safety      # incident trends and rates

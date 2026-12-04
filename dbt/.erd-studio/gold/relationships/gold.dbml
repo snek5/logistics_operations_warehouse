@@ -1,0 +1,37 @@
+// ERD Studio relationships: Refs only, split across relationships/ files however you like. Every table a Ref names has a use line here.
+use { table marts.dim_customer }           from '../tables/marts/dim_customer.dbml'
+use { table marts.dim_date }               from '../tables/marts/dim_date.dbml'
+use { table marts.dim_driver }             from '../tables/marts/dim_driver.dbml'
+use { table marts.dim_facility }           from '../tables/marts/dim_facility.dbml'
+use { table marts.dim_route }              from '../tables/marts/dim_route.dbml'
+use { table marts.dim_trailer }            from '../tables/marts/dim_trailer.dbml'
+use { table marts.dim_truck }              from '../tables/marts/dim_truck.dbml'
+use { table marts.fct_delivery_events }    from '../tables/marts/fct_delivery_events.dbml'
+use { table marts.fct_fuel_purchases }     from '../tables/marts/fct_fuel_purchases.dbml'
+use { table marts.fct_maintenance_events } from '../tables/marts/fct_maintenance_events.dbml'
+use { table marts.fct_safety_incidents }   from '../tables/marts/fct_safety_incidents.dbml'
+use { table marts.fct_trips }              from '../tables/marts/fct_trips.dbml'
+
+Ref: marts.fct_delivery_events.event_date >? marts.dim_date.date_day
+Ref: marts.fct_delivery_events.driver_id >? marts.dim_driver.driver_id
+Ref: marts.fct_delivery_events.facility_id >? marts.dim_facility.facility_id
+
+Ref: marts.fct_fuel_purchases.purchase_date >? marts.dim_date.date_day
+Ref: marts.fct_fuel_purchases.driver_id >? marts.dim_driver.driver_id
+Ref: marts.fct_fuel_purchases.truck_id >? marts.dim_truck.truck_id
+
+Ref: marts.fct_maintenance_events.maintenance_date >? marts.dim_date.date_day
+Ref: marts.fct_maintenance_events.truck_id >? marts.dim_truck.truck_id
+
+Ref: marts.fct_safety_incidents.incident_date >? marts.dim_date.date_day
+Ref: marts.fct_safety_incidents.driver_id >? marts.dim_driver.driver_id
+Ref: marts.fct_safety_incidents.truck_id >? marts.dim_truck.truck_id
+
+Ref: marts.fct_trips.customer_id >? marts.dim_customer.customer_id
+Ref: marts.fct_trips.dispatch_date >? marts.dim_date.date_day
+Ref: marts.fct_trips.driver_id >? marts.dim_driver.driver_id
+Ref: marts.fct_trips.delivery_facility_id >? marts.dim_facility.facility_id
+Ref: marts.fct_trips.pickup_facility_id >? marts.dim_facility.facility_id
+Ref: marts.fct_trips.route_id >? marts.dim_route.route_id
+Ref: marts.fct_trips.trailer_id >? marts.dim_trailer.trailer_id
+Ref: marts.fct_trips.truck_id >? marts.dim_truck.truck_id

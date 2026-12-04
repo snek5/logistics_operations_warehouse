@@ -1,0 +1,169 @@
+erDiagram
+%% erd-studio mermaid-export v1
+%% Not exported: canvas positions and sizes, sticky-note colours, nested meta values (lists and maps).
+%% Types and column names keep only letters, digits and _; a column comment gives the original when it differs.
+%% Diagram: core (layer gold, logical stage)
+%% Description: Drawn from dbt: marts/core.
+
+  %% Table fct_trips
+  %%   schema: marts
+  %%   description: One row per trip (= load). Revenue is split into linehaul, fuel surcharge and accessorials. estimated_fuel_cost uses gallons burned x monthly fleet average price; contribution_after_fuel = total_revenue - estimated_fuel_cost (no driver pay or overhead in source).
+  %%   trip_id meta not exported (a list, a map or empty): dbml
+  %%   driver_id meta not exported (a list, a map or empty): dbml
+  %%   truck_id meta not exported (a list, a map or empty): dbml
+  %%   trailer_id meta not exported (a list, a map or empty): dbml
+  "fct_trips" {
+    unknown trip_id PK
+    unknown customer_id FK
+    unknown route_id FK
+    unknown driver_id FK
+    unknown truck_id FK
+    unknown trailer_id FK
+    unknown pickup_facility_id FK
+    unknown delivery_facility_id FK
+    unknown dispatch_date FK
+    unknown total_revenue
+  }
+
+  %% Table dim_date
+  %%   schema: marts
+  %%   description: Calendar dimension, one row per day across the data range.
+  %%   date_day meta not exported (a list, a map or empty): dbml
+  "dim_date" {
+    unknown date_day PK
+  }
+
+  %% Table dim_driver
+  %%   schema: marts
+  %%   description: Drivers, plus an UNKNOWN row for unassigned trips. PII excluded.
+  %%   driver_id meta not exported (a list, a map or empty): dbml
+  "dim_driver" {
+    unknown driver_id PK
+  }
+
+  %% Table dim_truck
+  %%   schema: marts
+  %%   description: Trucks, plus an UNKNOWN row for unassigned trips.
+  %%   truck_id meta not exported (a list, a map or empty): dbml
+  "dim_truck" {
+    unknown truck_id PK
+  }
+
+  %% Table dim_facility
+  %%   schema: marts
+  %%   description: Pickup/delivery facilities.
+  %%   facility_id meta not exported (a list, a map or empty): dbml
+  "dim_facility" {
+    unknown facility_id PK
+  }
+
+  %% Table fct_delivery_events
+  %%   schema: marts
+  %%   description: One row per pickup or delivery stop event.
+  %%   event_id meta not exported (a list, a map or empty): dbml
+  %%   driver_id meta not exported (a list, a map or empty): dbml
+  "fct_delivery_events" {
+    unknown event_id PK
+    unknown facility_id FK
+    unknown driver_id FK
+    unknown event_date FK
+  }
+
+  %% Table fct_fuel_purchases
+  %%   schema: marts
+  %%   description: One row per fuel card transaction (actual fuel spend; not trip consumption).
+  %%   fuel_purchase_id meta not exported (a list, a map or empty): dbml
+  %%   truck_id meta not exported (a list, a map or empty): dbml
+  %%   driver_id meta not exported (a list, a map or empty): dbml
+  "fct_fuel_purchases" {
+    unknown fuel_purchase_id PK
+    unknown truck_id FK
+    unknown driver_id FK
+    unknown purchase_date FK
+  }
+
+  %% Table fct_safety_incidents
+  %%   schema: marts
+  %%   description: One row per safety incident.
+  %%   incident_id meta not exported (a list, a map or empty): dbml
+  %%   driver_id meta not exported (a list, a map or empty): dbml
+  %%   truck_id meta not exported (a list, a map or empty): dbml
+  "fct_safety_incidents" {
+    unknown incident_id PK
+    unknown driver_id FK
+    unknown truck_id FK
+    unknown incident_date FK
+  }
+
+  %% Table fct_maintenance_events
+  %%   schema: marts
+  %%   description: One row per truck maintenance record.
+  %%   maintenance_id meta not exported (a list, a map or empty): dbml
+  "fct_maintenance_events" {
+    unknown maintenance_id PK
+    unknown truck_id FK
+    unknown maintenance_date FK
+  }
+
+  %% Table dim_customer
+  %%   schema: marts
+  %%   description: Customer accounts.
+  %%   customer_id meta not exported (a list, a map or empty): dbml
+  "dim_customer" {
+    unknown customer_id PK
+  }
+
+  %% Table dim_route
+  %%   schema: marts
+  %%   description: Lanes (origin → destination) with rate card.
+  %%   route_id meta not exported (a list, a map or empty): dbml
+  "dim_route" {
+    unknown route_id PK
+  }
+
+  %% Table dim_trailer
+  %%   schema: marts
+  %%   description: Trailers, plus an UNKNOWN row for unassigned trips.
+  %%   trailer_id meta not exported (a list, a map or empty): dbml
+  "dim_trailer" {
+    unknown trailer_id PK
+  }
+
+  %% fct_trips.customer_id -> dim_customer.customer_id, many-to-one
+  "fct_trips" }o--|| "dim_customer" : "customer_id"
+  %% fct_trips.dispatch_date -> dim_date.date_day, many-to-one
+  "fct_trips" }o--|| "dim_date" : "dispatch_date"
+  %% fct_trips.driver_id -> dim_driver.driver_id, many-to-one
+  "fct_trips" }o--|| "dim_driver" : "driver_id"
+  %% fct_trips.delivery_facility_id -> dim_facility.facility_id, many-to-one
+  "fct_trips" }o--|| "dim_facility" : "delivery_facility_id"
+  %% fct_trips.pickup_facility_id -> dim_facility.facility_id, many-to-one
+  "fct_trips" }o--|| "dim_facility" : "pickup_facility_id"
+  %% fct_trips.route_id -> dim_route.route_id, many-to-one
+  "fct_trips" }o--|| "dim_route" : "route_id"
+  %% fct_trips.trailer_id -> dim_trailer.trailer_id, many-to-one
+  "fct_trips" }o--|| "dim_trailer" : "trailer_id"
+  %% fct_trips.truck_id -> dim_truck.truck_id, many-to-one
+  "fct_trips" }o--|| "dim_truck" : "truck_id"
+  %% fct_delivery_events.event_date -> dim_date.date_day, many-to-one
+  "fct_delivery_events" }o--|| "dim_date" : "event_date"
+  %% fct_delivery_events.driver_id -> dim_driver.driver_id, many-to-one
+  "fct_delivery_events" }o--|| "dim_driver" : "driver_id"
+  %% fct_delivery_events.facility_id -> dim_facility.facility_id, many-to-one
+  "fct_delivery_events" }o--|| "dim_facility" : "facility_id"
+  %% fct_fuel_purchases.purchase_date -> dim_date.date_day, many-to-one
+  "fct_fuel_purchases" }o--|| "dim_date" : "purchase_date"
+  %% fct_fuel_purchases.driver_id -> dim_driver.driver_id, many-to-one
+  "fct_fuel_purchases" }o--|| "dim_driver" : "driver_id"
+  %% fct_fuel_purchases.truck_id -> dim_truck.truck_id, many-to-one
+  "fct_fuel_purchases" }o--|| "dim_truck" : "truck_id"
+  %% fct_safety_incidents.incident_date -> dim_date.date_day, many-to-one
+  "fct_safety_incidents" }o--|| "dim_date" : "incident_date"
+  %% fct_safety_incidents.driver_id -> dim_driver.driver_id, many-to-one
+  "fct_safety_incidents" }o--|| "dim_driver" : "driver_id"
+  %% fct_safety_incidents.truck_id -> dim_truck.truck_id, many-to-one
+  "fct_safety_incidents" }o--|| "dim_truck" : "truck_id"
+  %% fct_maintenance_events.maintenance_date -> dim_date.date_day, many-to-one
+  "fct_maintenance_events" }o--|| "dim_date" : "maintenance_date"
+  %% fct_maintenance_events.truck_id -> dim_truck.truck_id, many-to-one
+  "fct_maintenance_events" }o--|| "dim_truck" : "truck_id"

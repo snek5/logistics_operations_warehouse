@@ -1,0 +1,8 @@
+Table marts.fct_safety_incidents {
+  Note: 'One row per safety incident.'
+
+  incident_id   "" [pk, not null]
+  driver_id     "" [not null, foreign_key: 'true']
+  truck_id      "" [not null, foreign_key: 'true']
+  incident_date "" [foreign_key: 'true']
+}

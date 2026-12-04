@@ -1,0 +1,42 @@
+[project]
+name = "logistics-operations"
+version = "0.1.0"
+description = "End-to-end logistics data platform: DuckDB ingest -> PostgreSQL warehouse -> dbt datamarts -> Streamlit BI and Jupyter analytics."
+readme = "README.md"
+requires-python = ">=3.14"
+keywords = ["data-warehouse", "postgresql", "dbt", "duckdb", "elt", "streamlit", "jupyter", "logistics"]
+dependencies = [
+    # dbt Core v1 + Postgres adapter; v2 is a separate line, so stay below it
+    "dbt-core>=1.12.8,<2",
+    "dbt-postgres>=1.11.0,<2",
+    # ingestion: CSV -> Postgres raw schema via the postgres extension
+    "duckdb>=2.0.1",
+    # loads .env (single connection config) for the ingest and dbt
+    "python-dotenv>=1.2.4",
+    # DataFrames returned by logistics_operations.warehouse.query (BI + notebooks)
+    "pandas>=3.1.2",
+]
+
+[project.scripts]
+# uv run logistics-operations [ingest|transform|all|bi|notebook]
+logistics-operations = "logistics_operations:main"
+
+[build-system]
+requires = ["uv_build>=0.13.12,<0.14.0"]
+build-backend = "uv_build"
+
+# Consumers of the warehouse. Both are installed by default (see tool.uv below);
+# a pipeline-only install can skip them: uv sync --no-group bi --no-group analytics
+[dependency-groups]
+bi = [
+    "streamlit>=1.68.0",        # bi/app.py dashboard
+]
+analytics = [
+    "jupyterlab>=4.6.7",        # notebooks/
+    "ipykernel>=7.4.0",
+    "matplotlib>=3.11.2",
+    "nbconvert>=7.17.2",        # headless execution: jupyter nbconvert --execute
+]
+
+[tool.uv]
+default-groups = ["bi", "analytics"]

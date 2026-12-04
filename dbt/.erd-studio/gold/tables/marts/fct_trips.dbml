@@ -1,0 +1,15 @@
+Table marts.fct_trips {
+  Note: '''One row per trip (= load). Revenue is split into linehaul, fuel surcharge and accessorials. estimated_fuel_cost uses gallons burned x monthly fleet average price; contribution_after_fuel = total_revenue - estimated_fuel_cost (no driver pay or overhead in source).
+'''
+
+  trip_id              "" [pk, not null]
+  customer_id          "" [foreign_key: 'true']
+  route_id             "" [foreign_key: 'true']
+  driver_id            "" [not null, foreign_key: 'true']
+  truck_id             "" [not null, foreign_key: 'true']
+  trailer_id           "" [not null, foreign_key: 'true']
+  pickup_facility_id   "" [foreign_key: 'true']
+  delivery_facility_id "" [foreign_key: 'true']
+  dispatch_date        "" [foreign_key: 'true']
+  total_revenue        ""
+}

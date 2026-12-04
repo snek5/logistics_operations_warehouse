@@ -1,0 +1,32 @@
+use { table marts.fct_trips }              from '../tables/marts/fct_trips.dbml'
+use { table marts.dim_date }               from '../tables/marts/dim_date.dbml'
+use { table marts.dim_driver }             from '../tables/marts/dim_driver.dbml'
+use { table marts.dim_truck }              from '../tables/marts/dim_truck.dbml'
+use { table marts.dim_facility }           from '../tables/marts/dim_facility.dbml'
+use { table marts.fct_delivery_events }    from '../tables/marts/fct_delivery_events.dbml'
+use { table marts.fct_fuel_purchases }     from '../tables/marts/fct_fuel_purchases.dbml'
+use { table marts.fct_safety_incidents }   from '../tables/marts/fct_safety_incidents.dbml'
+use { table marts.fct_maintenance_events } from '../tables/marts/fct_maintenance_events.dbml'
+use { table marts.dim_customer }           from '../tables/marts/dim_customer.dbml'
+use { table marts.dim_route }              from '../tables/marts/dim_route.dbml'
+use { table marts.dim_trailer }            from '../tables/marts/dim_trailer.dbml'
+use * from '../relationships/gold.dbml'
+
+Project core {
+  Note: 'Drawn from dbt: marts/core.'
+  erd_schema_version: '7'
+  erd_layout: '''
+    dim_customer 860 237
+    dim_date 997 648
+    dim_driver 1240 310
+    dim_facility 1110 25
+    dim_route 737 367
+    dim_trailer 432 80
+    dim_truck 887 833
+    fct_delivery_events 432 196
+    fct_fuel_purchases 577 611
+    fct_maintenance_events 437 794
+    fct_safety_incidents 302 379
+    fct_trips 12 12
+  '''
+}

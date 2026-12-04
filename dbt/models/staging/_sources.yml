@@ -1,0 +1,21 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Logistics operations CSVs landed 1:1 by the DuckDB ingest (src/logistics_operations/ingest.py).
+    schema: raw
+    tables:
+      - name: customers
+      - name: delivery_events
+      - name: driver_monthly_metrics
+      - name: drivers
+      - name: facilities
+      - name: fuel_purchases
+      - name: loads
+      - name: maintenance_records
+      - name: routes
+      - name: safety_incidents
+      - name: trailers
+      - name: trips
+      - name: trucks
+      - name: truck_utilization_metrics
