@@ -264,6 +264,104 @@ Key definitions: `total_revenue` = linehaul + fuel surcharge + accessorials; `es
 monthly average pump price; `contribution_after_fuel` = total_revenue − estimated_fuel_cost (the source has no driver
 pay or overhead, so it is not a net margin).
 
+### Core dimensional model (marts)
+
+Star schema of the conformed `marts` layer: 5 fact tables sharing 7 dimensions. Every fact foreign key is
+non-null; unassigned drivers, trucks and trailers point to an `UNKNOWN` dimension row. Generated from the dbt
+models into [`dbt/core.mmd`](dbt/core.mmd) (comment lines omitted here). Re-paste it when the core models change.
+
+```mermaid
+erDiagram
+
+  "fct_trips" {
+    unknown trip_id PK
+    unknown customer_id FK
+    unknown route_id FK
+    unknown driver_id FK
+    unknown truck_id FK
+    unknown trailer_id FK
+    unknown pickup_facility_id FK
+    unknown delivery_facility_id FK
+    unknown dispatch_date FK
+    unknown total_revenue
+  }
+
+  "dim_date" {
+    unknown date_day PK
+  }
+
+  "dim_driver" {
+    unknown driver_id PK
+  }
+
+  "dim_truck" {
+    unknown truck_id PK
+  }
+
+  "dim_facility" {
+    unknown facility_id PK
+  }
+
+  "fct_delivery_events" {
+    unknown event_id PK
+    unknown facility_id FK
+    unknown driver_id FK
+    unknown event_date FK
+  }
+
+  "fct_fuel_purchases" {
+    unknown fuel_purchase_id PK
+    unknown truck_id FK
+    unknown driver_id FK
+    unknown purchase_date FK
+  }
+
+  "fct_safety_incidents" {
+    unknown incident_id PK
+    unknown driver_id FK
+    unknown truck_id FK
+    unknown incident_date FK
+  }
+
+  "fct_maintenance_events" {
+    unknown maintenance_id PK
+    unknown truck_id FK
+    unknown maintenance_date FK
+  }
+
+  "dim_customer" {
+    unknown customer_id PK
+  }
+
+  "dim_route" {
+    unknown route_id PK
+  }
+
+  "dim_trailer" {
+    unknown trailer_id PK
+  }
+
+  "fct_trips" }o--|| "dim_customer" : "customer_id"
+  "fct_trips" }o--|| "dim_date" : "dispatch_date"
+  "fct_trips" }o--|| "dim_driver" : "driver_id"
+  "fct_trips" }o--|| "dim_facility" : "delivery_facility_id"
+  "fct_trips" }o--|| "dim_facility" : "pickup_facility_id"
+  "fct_trips" }o--|| "dim_route" : "route_id"
+  "fct_trips" }o--|| "dim_trailer" : "trailer_id"
+  "fct_trips" }o--|| "dim_truck" : "truck_id"
+  "fct_delivery_events" }o--|| "dim_date" : "event_date"
+  "fct_delivery_events" }o--|| "dim_driver" : "driver_id"
+  "fct_delivery_events" }o--|| "dim_facility" : "facility_id"
+  "fct_fuel_purchases" }o--|| "dim_date" : "purchase_date"
+  "fct_fuel_purchases" }o--|| "dim_driver" : "driver_id"
+  "fct_fuel_purchases" }o--|| "dim_truck" : "truck_id"
+  "fct_safety_incidents" }o--|| "dim_date" : "incident_date"
+  "fct_safety_incidents" }o--|| "dim_driver" : "driver_id"
+  "fct_safety_incidents" }o--|| "dim_truck" : "truck_id"
+  "fct_maintenance_events" }o--|| "dim_date" : "maintenance_date"
+  "fct_maintenance_events" }o--|| "dim_truck" : "truck_id"
+```
+
 ### Pipeline run
 
 ```mermaid
@@ -278,11 +376,11 @@ sequenceDiagram
     DC->>PG: start, wait until healthy
     DC->>P: start (after warehouse healthy)
     loop each CSV in /data
-        P->>PG: DELETE + INSERT raw.<file> (CREATE on first load)
+        P->>PG: reload raw table (DELETE + INSERT, CREATE on first load)
         P->>P: verify row count CSV = table
     end
     P->>PG: dbt build: staging → intermediate → marts → mart_*
-    P-->>DC: exit 0 (non-zero stops here; bi does not start)
+    P-->>DC: exit 0 (on failure bi does not start)
     DC->>BI: start (after pipeline completed successfully)
     U->>BI: http://localhost:8501
     BI->>PG: read mart_* (read-only)

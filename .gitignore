@@ -25,3 +25,5 @@ logs/
 # Jupyter / Streamlit
 .ipynb_checkpoints/
 .streamlit/secrets.toml
+
+CLAUDE.md
