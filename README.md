@@ -13,6 +13,28 @@ CSV files ──DuckDB──▶ Postgres raw ──dbt──▶ staging ▶ inte
                                                                                      └──▶ Jupyter   (analytics)
 ```
 
+## Screenshots
+
+| | |
+|---|---|
+| **Dashboard: overview** ![Dashboard overview](docs/screenshots/dashboard_overview.png) | **Dashboard: lanes & customers** ![Lane and customer profitability](docs/screenshots/dashboard_lanes_customers.png) |
+| **Dashboard: fleet** ![Fleet utilization and maintenance](docs/screenshots/dashboard_fleet.png) | **Dashboard: drivers** ![Driver scorecard](docs/screenshots/dashboard_drivers.png) |
+| **Dashboard: safety** ![Safety incidents](docs/screenshots/dashboard_safety.png) | **Notebook: findings** ![Notebook findings](docs/screenshots/notebook_findings.png) |
+| **Notebook: lane margin vs rate** ![Lane profitability analysis](docs/screenshots/notebook_lane_profitability.png) | **Notebook: fuel price sensitivity** ![Fuel sensitivity analysis](docs/screenshots/notebook_fuel_sensitivity.png) |
+
+**Architecture** ![Architecture](docs/screenshots/architecture_components.png)
+
+**Warehouse layers** ![Warehouse layers](docs/screenshots/architecture_layers.png)
+
+<details><summary><b>Core star schema (marts)</b></summary>
+
+![Core star schema](docs/screenshots/erd_core_marts.png)
+
+</details>
+
+Regenerate everything with the stack running: `uv run --group docs python scripts/take_screenshots.py`
+(uses Playwright with the local Google Chrome; diagrams load mermaid.js from jsDelivr).
+
 ## Direction and approach
 
 - **Postgres is the single source of truth.** Everything downstream reads the warehouse. Nothing reads the CSVs
@@ -108,7 +130,7 @@ A single-page dashboard with a year filter, reading only the `mart_*` schemas. D
 |---|---|---|
 | Overview | `mart_operations.ops_kpis_monthly` | Loads, revenue, margin, revenue/mile, on-time (vs prior year); monthly trends; booking mix; fuel price |
 | Lanes & Customers | `ops_lane_monthly`, `ops_customer_monthly` | Most and least profitable lanes; customer revenue, margin, on-time, detention |
-| Fleet | `mart_fleet.*` | Utilization and maintenance trends; cost per mile by make and truck; fuel card spend and price by state |
+| Fleet | `mart_fleet.*` | Utilization and maintenance trends; cost per mile by make and truck (parked trucks excluded); fuel card spend by state |
 | Drivers | `mart_drivers.*` | Scorecard (on-time vs incident rate); per-driver monthly trend |
 | Safety | `mart_safety.safety_incidents_monthly` | Incident KPIs, incidents by quarter and type, claims |
 
@@ -139,6 +161,8 @@ src/logistics_operations/
 dbt/                         dbt project (staging, intermediate, marts/core, marts/<domain>, tests)
 bi/app.py                    Streamlit dashboard
 notebooks/                   Jupyter analytics
+scripts/take_screenshots.py  regenerates docs/screenshots/ (dashboard, notebook, diagrams)
+docs/screenshots/            portfolio images
 CLAUDE.md                    detailed conventions, business definitions and data quirks
 ```
 

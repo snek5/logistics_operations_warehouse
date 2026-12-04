@@ -37,6 +37,9 @@ analytics = [
     "matplotlib>=3.11.2",
     "nbconvert>=7.17.2",        # headless execution: jupyter nbconvert --execute
 ]
+docs = [
+    "playwright>=1.65.3",
+]
 
 [tool.uv]
 default-groups = ["bi", "analytics"]

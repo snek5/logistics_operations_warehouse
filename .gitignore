@@ -27,3 +27,6 @@ logs/
 .streamlit/secrets.toml
 
 CLAUDE.md
+scripts/
+.vscode/
+docs/
