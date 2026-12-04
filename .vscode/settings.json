@@ -1,4 +1,7 @@
 {
     "python.terminal.useEnvFile": true,
-    "dbt.dbtMajorVersion": "v1"
+    "dbt.dbtMajorVersion": "v1",
+    "dbt.environmentVariables": {
+        "DBT_ALLOW_EXPERIMENTAL_ADAPTERS": "true"
+    }
 }

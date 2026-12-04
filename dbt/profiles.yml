@@ -1,4 +1,6 @@
 # Reads the same PG_* variables as docker compose and the Python ingest (.env).
+# Defaults mirror .env.example, so tools that don't load .env (e.g. the VS Code dbt
+# extension) can still render the profile. Real environment variables always win.
 logistics:
   target: dev
   outputs:
@@ -6,8 +8,8 @@ logistics:
       type: postgres
       host: "{{ env_var('PG_HOST', 'localhost') }}"
       port: "{{ env_var('PG_PORT', '5432') | int }}"
-      user: "{{ env_var('PG_USER') }}"
-      password: "{{ env_var('PG_PASSWORD') }}"
-      dbname: "{{ env_var('PG_DATABASE') }}"
+      user: "{{ env_var('PG_USER', 'warehouse') }}"
+      password: "{{ env_var('PG_PASSWORD', 'warehouse') }}"
+      dbname: "{{ env_var('PG_DATABASE', 'logistics') }}"
       schema: staging
       threads: 4
